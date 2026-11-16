@@ -34,8 +34,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("-o", "--output", type=Path, help="Dossier des résultats.")
     parser.add_argument("--tiles", type=int, default=12, help="Images maximum par planche.")
     parser.add_argument("--page", type=int, default=1, help="Page de pauses (à partir de 1).")
-    parser.add_argument("--width", type=int, default=360, help="Largeur d'une vignette en pixels.")
-    return parser.parse_args()
+    parser.add_argument(
+        "--mode",
+        choices=("standard", "release"),
+        default="standard",
+        help="Release : vignettes 800 px et JPEG qualité 95 ; ne modifie pas la vidéo.",
+    )
+    parser.add_argument(
+        "--width", type=int, help="Largeur des vignettes ; 360 px ou 800 en release."
+    )
+    args = parser.parse_args()
+    if args.width is None:
+        args.width = 800 if args.mode == "release" else 360
+    return args
 
 
 def slides_from_json(path: Path) -> list[Clip]:
@@ -194,7 +205,7 @@ def get_image(path: Path, timestamp: float, width: int) -> Image.Image:
             "-f",
             "image2pipe",
             "-vcodec",
-            "mjpeg",
+            "png",
             "-",
         ]
     )
@@ -222,7 +233,9 @@ def format_time(seconds: float) -> str:
     return f"{int(minutes):02d}:{remaining:04.1f}"
 
 
-def make_storyboard(snapshots: list[Snapshot], output: Path, width: int) -> None:
+def make_storyboard(
+    snapshots: list[Snapshot], output: Path, width: int, *, release: bool = False
+) -> None:
     """Assemble toutes les captures dans une seule image JPEG."""
     columns = min(3, len(snapshots))
     rows = math.ceil(len(snapshots) / columns)
@@ -243,7 +256,9 @@ def make_storyboard(snapshots: list[Snapshot], output: Path, width: int) -> None
         board.paste(image, (x + (width - image.width) // 2, y))
         label = f"{snapshot.clip.label} · {format_time(snapshot.time)}"
         draw.text((x + 6, y + tile_height - 29), label[:48], font=font, fill="#f1f3f5")
-    board.save(output, quality=82, optimize=True)
+    board.save(
+        output, quality=95 if release else 82, subsampling=0 if release else 2, optimize=True
+    )
 
 
 def main() -> int:
@@ -289,7 +304,7 @@ def main() -> int:
 
         suffix = "" if args.page == 1 else f"_page_{args.page:02d}"
         storyboard = output / f"storyboard{suffix}.jpg"
-        make_storyboard(snapshots, storyboard, args.width)
+        make_storyboard(snapshots, storyboard, args.width, release=args.mode == "release")
         report = output / f"report{suffix}.json"
         report.write_text(
             json.dumps(

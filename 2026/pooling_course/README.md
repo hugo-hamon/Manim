@@ -1,7 +1,7 @@
 # Pooling sur graphes
 
-La présentation retenue conserve le footer #F3FCF0 personnalisé par Hugo.
-Une seule scène, `PoolingCourse`, assemble les chapitres :
+La présentation conserve le footer personnalisé dans `helpers.py`.
+`PoolingCourse` assemble les chapitres ; `PoolingExample` rend seulement le deuxième chapitre :
 
 - `slides.py` : point d’entrée et ordre du cours.
 - `chapters/introduction.py` : titre et attente animée.
@@ -24,7 +24,7 @@ Il s’agit d’une borne du déplacement euclidien dû au flottement, en unité
 La graine reste fixe : changer l’amplitude conserve exactement les trajectoires.
 Le déplacement vers les communautés est indépendant et n’est pas réduit par ce réglage.
 Relancer le rendu après modification ; le paramètre fait partie de l’objet animation.
-`LOOP_DURATION` règle la durée de lecture (16 secondes par défaut).
+`LOOP_DURATION` règle la durée de lecture (1 seconde actuellement pour les brouillons).
 
 ## Rendu et présentation
 
@@ -39,3 +39,35 @@ python -m unittest discover -s tests
 
 Flèche droite : sortir de la boucle puis révéler les communautés ; gauche : revenir.
 Le format est 16:9. Le plan et les références restent dans `doc/`.
+
+## Itération sur l’exemple de pooling
+
+```bash
+python tools/render.py 2026/pooling_course/slides.py PoolingExample --mode quick --slides
+manim-slides present --folder 2026/pooling_course/slides PoolingExample
+```
+
+`LOOP_DURATION = 1` reste inchangé pour les brouillons. `NODE_TIME` et
+`FIRST_NODE_TIME` dans `chapters/pooling_example.py` règlent le passage des
+voisinages ; le premier est volontairement plus lent et suivi d’une pause.
+
+Le même objet graphe passe de l’introduction au chapitre suivant. Les pauses
+montrent : le graphe développé, le premier résultat, les 21 résultats, les cercles,
+les communautés contractées, les 3 résultats, puis les deux échelles côte à côte.
+Les paquets transportés sont des copies des voisinages induits à un saut, avec
+un anneau sur la racine : le graphe de référence reste visible.
+
+Une case symbolise un embedding complet de nœud : les sorties correspondent à
+21 × d puis 3 × d, pas à deux embeddings de graphe de dimensions 21 et 3.
+Les couleurs codent des classes de voisinages enracinés isomorphes (topologie non
+pondérée, sans attributs). Elles sont illustratives, pas calculées par un GNN :
+un MPNN à une couche ne distingue pas nécessairement toutes ces classes.
+Les communautés ont trois structures internes distinctes : cycle, étoile et deux
+triangles reliés par un nœud. Les couleurs des trois cases regroupées représentent
+ces contenus agrégés ; elles ne découlent pas de la seule topologie triangulaire du
+graphe réduit. Pendant leur passage, la structure interne du cluster est montrée
+comme illustration du contenu représenté par le super-nœud. Ce n’est pas une
+simulation numérique d’un GNN ou d’une conservation sans perte par le pooling.
+Le bloc GNN opaque masque les paquets à l’entrée ; un cercle émerge à droite.
+La comparaison finale conserve les trois super-nœuds et leurs liens ; le nœud bleu
+s’agrandit pour révéler son cluster d’origine à l’intérieur, comme une vue en zoom.

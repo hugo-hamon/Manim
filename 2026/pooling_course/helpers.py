@@ -1,28 +1,19 @@
 from manim import Dot, Line, Rectangle, Text, VGroup, config
 
 BACKGROUND = "#000000"
-FOOTER_COLOR = "#F3FCF0"
+FOOTER_COLOR = "#D9D9D9"
 INK = "#F1F4F8"
 MUTED = "#9AA9BA"
 PALETTE = ("#58C4DD", "#F4BA65", "#A99BEF")
 
 BRIDGES = [(2, 7), (3, 12), (6, 7), (4, 15), (5, 14), (6, 16), (11, 16), (12, 17)]
+COMMUNITY_EDGES = (
+    [(i, (i + 1) % 7) for i in range(7)],
+    [(6, i) for i in range(6)],
+    [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (2, 6), (6, 3)],
+)
 INTERNAL = [
-    (base + a, base + b)
-    for base in (0, 7, 14)
-    for a, b in (
-        (0, 1),
-        (1, 2),
-        (2, 3),
-        (3, 4),
-        (4, 5),
-        (5, 0),
-        (6, 0),
-        (6, 2),
-        (6, 4),
-        (1, 5),
-        (2, 4),
-    )
+    (7 * group + a, 7 * group + b) for group, edges in enumerate(COMMUNITY_EDGES) for a, b in edges
 ]
 LINKS = INTERNAL + BRIDGES
 
@@ -37,19 +28,19 @@ def footer(page: int) -> VGroup:
     group = VGroup(
         Rectangle(
             width=config.frame_width,
-            height=0.65,
+            height=0.4,
             stroke_width=0,
             fill_color=FOOTER_COLOR,
             fill_opacity=1,
         ).move_to([0, -3.675, 0])
     )
-    for value, x in (
-        ("MLG", -6.1),
-        ("Hugo Hamon", -1.5),
-        ("18/10/2026", 3.7),
-        (f"{page:02d}", 6.15),
+    for value, x, y in (
+        ("MLG", -6.1, -3.68),
+        ("Hugo Hamon", -1.5, -3.70),
+        ("18/10/2026", 3.7, -3.68),
+        (f"{page:02d}", 6.15, -3.68),
     ):
-        group.add(label(value, 18, "#25282D").move_to([x, -3.65, 0]))
+        group.add(label(value, 18, "#25282D").move_to([x, y, 0]))
     return group
 
 

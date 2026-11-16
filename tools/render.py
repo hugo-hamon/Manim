@@ -10,7 +10,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Rendre une scène Manim avec un profil stable.")
     parser.add_argument("source", type=Path, help="Fichier Python contenant la scène.")
     parser.add_argument("scene", help="Nom de la classe Scene ou Slide.")
-    parser.add_argument("--mode", choices=("quick", "review"), default="quick")
+    parser.add_argument("--mode", choices=("quick", "review", "release"), default="quick")
     parser.add_argument("--slides", action="store_true", help="Utiliser Manim Slides.")
     return parser.parse_args()
 
@@ -27,7 +27,12 @@ def main() -> int:
     command = ["manim-slides", "render"] if args.slides else ["manim"]
     command += ["--config_file", str(root / "manim.cfg")]
     command += ["--media_dir", str(source.parent / "media")]
-    command += ["-ql"] if args.mode == "quick" else ["-r", "1920,1080", "--fps", "30"]
+    profiles = {
+        "quick": ["-ql"],
+        "review": ["-r", "1920,1080", "--fps", "30"],
+        "release": ["-r", "3840,2160", "--fps", "120"],
+    }
+    command += profiles[args.mode]
     command += [source.name, args.scene]
 
     env = os.environ.copy()

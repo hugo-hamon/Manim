@@ -90,3 +90,26 @@ export_layout(self, {"graph": graph, "equation": equation}, Path(".inspection/la
 
 Le JSON contient le centre, la largeur, la hauteur et un indicateur de débordement.
 Ce diagnostic contrôle un **état précis** de la scène ; il ne remplace pas le rendu.
+
+## Mode release
+
+Pour une vidéo finale en **3840×2160 à 60 FPS**, choisir explicitement :
+
+```bash
+python tools/render.py 2026/pooling_course/slides.py PoolingCourse --mode release --slides
+```
+
+Le mode quick reste le mode par défaut ; review reste en 1080p/30 FPS.
+Le mode release est plus coûteux : réserver ce rendu à la version finale.
+Les durées d’animation (dont `LOOP_DURATION`) ne sont pas modifiées.
+
+Pour une planche d’inspection plus détaillée :
+
+```bash
+python tools/inspect_render.py 2026/pooling_course/slides/PoolingCourse.json --mode release
+```
+
+L’inspection release utilise des vignettes de 800 px et un JPEG qualité 95 sans
+sous-échantillonnage chromatique, depuis des captures PNG intermédiaires.
+`--width` reste prioritaire. Ce mode ne change ni les FPS ni la qualité du fichier
+vidéo source et ne peut pas recréer des détails absents d’un brouillon 480p.

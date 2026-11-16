@@ -18,15 +18,15 @@ def pooling_progress(alpha: float) -> float:
     return float(1 - smooth((time - 10) / 4))
 
 
-def introduction(scene: Slide) -> None:
-    """Affiche le titre et une attente bouclée, puis libère la page."""
+def introduction(scene: Slide) -> VGroup:
+    """Affiche une attente bouclée puis transmet le graphe au chapitre suivant."""
     title = label("Pooling\nsur graphes", 56).move_to([-6.15, 0.8, 0], aligned_edge=LEFT)
     subtitle = label("Machine Learning on Graphs", 23, MUTED)
     subtitle.move_to([-6.12, -1.15, 0], aligned_edge=LEFT)
     graph = network().scale(0.9).move_to([3.1, 0.15, 0])
     target = network(True).scale(0.9).move_to(graph)
-    page = VGroup(footer(1), title, subtitle, graph)
-    scene.add(page)
+    page = VGroup(footer(1), title, subtitle)
+    scene.add(page, graph)
     scene.next_slide(loop=True)
     scene.play(
         FloatingGraph(
@@ -41,3 +41,4 @@ def introduction(scene: Slide) -> None:
     )
     scene.next_slide()
     scene.play(FadeOut(page), run_time=0.5)
+    return graph
